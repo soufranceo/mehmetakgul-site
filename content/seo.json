@@ -1,5 +1,33 @@
 {
-  "title": { "tr": "Mehmet Akgül — Otel Yönetimi & Dijital Hizmetler", "en": "Mehmet Akgül — Hotel Management & Digital Services" },
-  "description": { "tr": "17 yılı aşkın turizm tecrübesi ile otel yönetimi, otel web tasarımı, SEO, sosyal medya ve reklam yönetimi. Türkiye.", "en": "Hotel management, hotel web design, SEO, social media and ad management backed by 17+ years in tourism. Türkiye." },
-  "og_image": "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80"
+  "site_url": "https://xn--mehmetakgl-ieb.com",
+  "site_name": "Mehmet Akgül — Hotel Management Service",
+  "title": {
+    "tr": "Mehmet Akgül – Otel Müdürü | Otel Yönetimi ve Otel Dijital Pazarlama",
+    "en": "Mehmet Akgül – Hotel Manager | Hotel Management & Hotel Digital Marketing"
+  },
+  "description": {
+    "tr": "17+ yıllık otel müdürü Mehmet Akgül: otel yönetimi danışmanlığı, otel web sitesi, SEO ve reklam yönetimi. Türkiye'de doğa ve şehir otellerinde konaklama ve tur fırsatları.",
+    "en": "Hotel manager with 17+ years in tourism: hotel management consulting, hotel websites, SEO and ad management, plus stays and tours in nature and city hotels across Türkiye."
+  },
+  "og_image": "/images/og-image.jpg",
+  "og_image_alt": {
+    "tr": "Mehmet Akgül — Otel Müdürü, Otel Yönetimi ve Otel Dijital Pazarlama",
+    "en": "Mehmet Akgül — Hotel Manager, Hotel Management and Hotel Digital Marketing"
+  },
+  "job_title": { "tr": "Otel Müdürü", "en": "Hotel Manager" },
+  "topics": [
+    { "tr": "Otel yönetimi", "en": "Hotel management" },
+    { "tr": "Otel müdürlüğü", "en": "Hotel general management" },
+    { "tr": "Otel danışmanlığı", "en": "Hotel consulting" },
+    { "tr": "Uzaktan otel yönetimi", "en": "Remote hotel management" },
+    { "tr": "Otel web sitesi tasarımı", "en": "Hotel website design" },
+    { "tr": "Otel SEO", "en": "Hotel SEO" },
+    { "tr": "Otel dijital pazarlama", "en": "Hotel digital marketing" },
+    { "tr": "Otel sosyal medya yönetimi", "en": "Hotel social media management" },
+    { "tr": "Google ve Meta reklam yönetimi", "en": "Google and Meta ad management" },
+    { "tr": "Otel satış stratejileri", "en": "Hotel sales strategy" },
+    { "tr": "Konaklama ve tur hizmeti", "en": "Accommodation and tour services" },
+    { "tr": "Türkiye'de tatil ve otel fırsatları", "en": "Holiday and hotel deals in Türkiye" }
+  ],
+  "same_as": []
 }

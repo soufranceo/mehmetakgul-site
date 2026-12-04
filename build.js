@@ -123,7 +123,16 @@ const FONTS =
 const WA_ICON =
   '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.5-.3z"/></svg>';
 
-function head({ lang, title, description, image, url }) {
+/* ---------------- SEO helpers ---------------- */
+let SITE = ""; // absolute site URL, set in build() from content/seo.json
+const abs = (p) => (!p ? "" : /^https?:\/\//.test(p) ? p : SITE + (p.startsWith("/") ? p : "/" + p));
+const jsonLd = (obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, "\\u003c")}</script>`;
+const OG_LOCALE = { tr: "tr_TR", en: "en_US" };
+
+function head({ lang, title, description, image, imageAlt, imageSize, path: pagePath, alternates, type = "website", published, schema }) {
+  const url = abs(pagePath);
+  const img = abs(image);
+  const other = lang === "tr" ? "en" : "tr";
   return `<!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -131,16 +140,123 @@ function head({ lang, title, description, image, url }) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}" />
+  <meta name="author" content="Mehmet Akgül" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <link rel="canonical" href="${esc(url)}" />
+  ${
+    alternates
+      ? Object.entries(alternates)
+          .map(([l, p]) => `<link rel="alternate" hreflang="${l}" href="${esc(abs(p))}" />`)
+          .join("\n  ")
+      : ""
+  }
+  <meta property="og:site_name" content="Mehmet Akgül — Hotel Management Service" />
+  <meta property="og:type" content="${type}" />
+  <meta property="og:url" content="${esc(url)}" />
   <meta property="og:title" content="${esc(title)}" />
   <meta property="og:description" content="${esc(description)}" />
-  ${image ? `<meta property="og:image" content="${esc(image)}" />` : ""}
-  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="${OG_LOCALE[lang]}" />
+  ${alternates ? `<meta property="og:locale:alternate" content="${OG_LOCALE[other]}" />` : ""}
+  ${img ? `<meta property="og:image" content="${esc(img)}" />` : ""}
+  ${img && img.startsWith("https") ? `<meta property="og:image:secure_url" content="${esc(img)}" />` : ""}
+  ${imageSize ? `<meta property="og:image:width" content="${imageSize[0]}" />\n  <meta property="og:image:height" content="${imageSize[1]}" />\n  <meta property="og:image:type" content="image/jpeg" />` : ""}
+  ${imageAlt ? `<meta property="og:image:alt" content="${esc(imageAlt)}" />` : ""}
+  ${published ? `<meta property="article:published_time" content="${esc(published)}" />\n  <meta property="article:author" content="Mehmet Akgül" />` : ""}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="${esc(title)}" />
+  <meta name="twitter:description" content="${esc(description)}" />
+  ${img ? `<meta name="twitter:image" content="${esc(img)}" />` : ""}
+  ${imageAlt ? `<meta name="twitter:image:alt" content="${esc(imageAlt)}" />` : ""}
   <meta name="theme-color" content="#0e1116" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e1116'/%3E%3Ctext x='50%25' y='58%25' text-anchor='middle' font-family='Georgia,serif' font-size='30' fill='%23c8a46a'%3EMA%3C/text%3E%3C/svg%3E" />
-  ${url ? `<link rel="alternate" hreflang="tr" href="/" /><link rel="alternate" hreflang="en" href="/en/" />` : ""}
+  <link rel="apple-touch-icon" href="/images/og-image.jpg" />
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
   ${FONTS}
   <link rel="stylesheet" href="/css/style.css" />
+  ${schema ? jsonLd(schema) : ""}
 </head>`;
+}
+
+/* structured data (schema.org) so Google and AI assistants know who this is and what is offered */
+function homeSchema(lang, c) {
+  const { seo, about, contact, services, faq } = c;
+  const home = lang === "en" ? "/en/" : "/";
+  const personId = SITE + "/#person";
+  const orgId = SITE + "/#service";
+  const country = { "@type": "Country", name: "Türkiye" };
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": SITE + "/#website",
+        url: SITE + "/",
+        name: L(seo.site_name, lang) || "Mehmet Akgül",
+        inLanguage: ["tr-TR", "en"],
+        publisher: { "@id": personId },
+      },
+      {
+        "@type": "Person",
+        "@id": personId,
+        name: `${about.name1} ${about.name2}`,
+        jobTitle: L(seo.job_title, lang),
+        description: L(about.lead, lang),
+        image: abs(about.photo),
+        url: abs(home),
+        telephone: "+" + contact.whatsapp_number,
+        email: contact.email,
+        address: { "@type": "PostalAddress", addressCountry: "TR" },
+        knowsAbout: (seo.topics || []).map((x) => L(x, lang)),
+        knowsLanguage: ["tr", "en"],
+        worksFor: { "@id": orgId },
+        sameAs: seo.same_as || [],
+      },
+      {
+        "@type": "ProfessionalService",
+        "@id": orgId,
+        name: "Mehmet Akgül — Hotel Management Service",
+        description: L(seo.description, lang),
+        url: abs(home),
+        image: abs(seo.og_image),
+        logo: abs(seo.og_image),
+        telephone: "+" + contact.whatsapp_number,
+        email: contact.email,
+        founder: { "@id": personId },
+        address: { "@type": "PostalAddress", addressCountry: "TR" },
+        areaServed: country,
+        knowsLanguage: ["tr", "en"],
+        contactPoint: {
+          "@type": "ContactPoint",
+          contactType: "customer service",
+          telephone: "+" + contact.whatsapp_number,
+          availableLanguage: ["Turkish", "English"],
+          areaServed: "TR",
+        },
+        hasOfferCatalog: {
+          "@type": "OfferCatalog",
+          name: lang === "en" ? "Services" : "Hizmetler",
+          itemListElement: (services.items || []).map((s) => ({
+            "@type": "Offer",
+            itemOffered: { "@type": "Service", name: L(s.title, lang), description: L(s.desc, lang), areaServed: country },
+          })),
+        },
+      },
+      ...(faq && faq.items && faq.items.length
+        ? [
+            {
+              "@type": "FAQPage",
+              "@id": abs(home) + "#faq",
+              inLanguage: lang === "en" ? "en" : "tr-TR",
+              mainEntity: faq.items.map((f) => ({
+                "@type": "Question",
+                name: L(f.q, lang),
+                acceptedAnswer: { "@type": "Answer", text: L(f.a, lang) },
+              })),
+            },
+          ]
+        : []),
+    ],
+  };
 }
 
 function header(lang, { home, hasBlog }) {
@@ -189,7 +305,17 @@ function homePage(lang, c, posts) {
   const marquee = (intro.marquee || []).map((m) => `<span>${t(m, lang)}</span><i>✦</i>`).join("");
   const latest = posts.slice(0, 3);
 
-  return `${head({ lang, title: L(seo.title, lang), description: L(seo.description, lang), image: seo.og_image, url: true })}
+  return `${head({
+    lang,
+    title: L(seo.title, lang),
+    description: L(seo.description, lang),
+    image: seo.og_image,
+    imageAlt: L(seo.og_image_alt, lang),
+    imageSize: [1200, 630],
+    path: lang === "en" ? "/en/" : "/",
+    alternates: { tr: "/", en: "/en/", "x-default": "/" },
+    schema: homeSchema(lang, c),
+  })}
 <body>
   <div class="loader" aria-hidden="true">
     <div class="loader__inner">
@@ -201,7 +327,7 @@ ${header(lang, { home: true, hasBlog: posts.length > 0 })}
 
   <main>
     <section class="hero" id="home">
-      <div class="hero__media"><img src="${esc(hero.image)}" alt="" /></div>
+      <div class="hero__media"><img src="${esc(hero.image)}" alt="${lang === "en" ? "Luxury hotel in Türkiye" : "Türkiye'de lüks otel ve konaklama"}" fetchpriority="high" /></div>
       <div class="hero__shade"></div>
       <div class="hero__content">
         <p class="eyebrow">${t(hero.eyebrow, lang)}</p>
@@ -315,6 +441,27 @@ ${
     </section>
 `
     : ""
+}${
+  c.faq && c.faq.items && c.faq.items.length
+    ? `
+    <section class="faq" id="faq">
+      <div class="faq__head">
+        <p class="eyebrow">${t(c.faq.eyebrow, lang)}</p>
+        <h2 class="section-title">${t(c.faq.title1, lang)} <em>${t(c.faq.title2, lang)}</em></h2>
+      </div>
+      <div class="faq__list">
+        ${c.faq.items
+          .map(
+            (f, i) => `<details class="faq__item"${i === 0 ? " open" : ""}>
+          <summary><h3>${t(f.q, lang)}</h3><i aria-hidden="true"></i></summary>
+          <p>${t(f.a, lang)}</p>
+        </details>`
+          )
+          .join("\n        ")}
+      </div>
+    </section>
+`
+    : ""
 }
     <section class="contact" id="contact">
       <div class="contact__bg"><img src="${esc(contact.background)}" alt="" loading="lazy" /></div>
@@ -364,7 +511,27 @@ function postCard(p, lang) {
 
 function blogIndex(posts, c) {
   const u = UI.tr;
-  return `${head({ lang: "tr", title: `Blog — Mehmet Akgül`, description: u.blogIntro, image: c.seo.og_image })}
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    "@id": abs("/blog/"),
+    name: "Mehmet Akgül — Blog",
+    description: u.blogIntro,
+    url: abs("/blog/"),
+    inLanguage: "tr-TR",
+    author: { "@id": SITE + "/#person" },
+    blogPost: posts.map((p) => ({ "@type": "BlogPosting", headline: p.title, url: abs(`/blog/${p.slug}/`), datePublished: p.date })),
+  };
+  return `${head({
+    lang: "tr",
+    title: `Blog — Otelcilik, Otel Yönetimi ve Tatil Notları | Mehmet Akgül`,
+    description: "Otel müdürü Mehmet Akgül'den otel yönetimi, otel dijital pazarlama, misafir deneyimi ve Türkiye'de tatil üzerine yazılar.",
+    image: c.seo.og_image,
+    imageAlt: L(c.seo.og_image_alt, "tr"),
+    imageSize: [1200, 630],
+    path: "/blog/",
+    schema,
+  })}
 <body class="page" id="top">
 ${header("tr", { home: false, hasBlog: true })}
   <main class="blog-page">
@@ -386,7 +553,45 @@ ${footer("tr", c.contact, { home: false })}
 
 function blogPost(p, c) {
   const u = UI.tr;
-  return `${head({ lang: "tr", title: `${p.title} — Mehmet Akgül`, description: p.summary || p.title, image: p.cover || c.seo.og_image })}
+  const url = abs(`/blog/${p.slug}/`);
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BlogPosting",
+        "@id": url + "#post",
+        headline: p.title,
+        description: p.summary || p.title,
+        image: abs(p.cover || c.seo.og_image),
+        datePublished: p.date,
+        dateModified: p.updated || p.date,
+        inLanguage: "tr-TR",
+        mainEntityOfPage: url,
+        author: { "@type": "Person", "@id": SITE + "/#person", name: "Mehmet Akgül", url: SITE + "/" },
+        publisher: { "@id": SITE + "/#service" },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Ana sayfa", item: SITE + "/" },
+          { "@type": "ListItem", position: 2, name: "Blog", item: abs("/blog/") },
+          { "@type": "ListItem", position: 3, name: p.title, item: url },
+        ],
+      },
+    ],
+  };
+  return `${head({
+    lang: "tr",
+    title: `${p.title} | Mehmet Akgül`,
+    description: p.summary || p.title,
+    image: p.cover || c.seo.og_image,
+    imageAlt: p.title,
+    imageSize: p.cover ? null : [1200, 630],
+    path: `/blog/${p.slug}/`,
+    type: "article",
+    published: p.date,
+    schema,
+  })}
 <body class="page" id="top">
 ${header("tr", { home: false, hasBlog: true })}
   <main class="article">
@@ -396,7 +601,7 @@ ${header("tr", { home: false, hasBlog: true })}
       <h1>${esc(p.title)}</h1>
       ${p.summary ? `<p class="article__summary">${esc(p.summary)}</p>` : ""}
     </header>
-    ${p.cover ? `<figure class="article__cover"><img src="${esc(p.cover)}" alt="" /></figure>` : ""}
+    ${p.cover ? `<figure class="article__cover"><img src="${esc(p.cover)}" alt="${esc(p.title)}" /></figure>` : ""}
     <div class="article__body">
 ${markdown(p.body)}
     </div>
@@ -410,6 +615,91 @@ ${footer("tr", c.contact, { home: false })}
 </body>
 </html>
 `;
+}
+
+/* ---------------- sitemap, robots.txt, llms.txt ---------------- */
+function writeDiscoveryFiles(c, posts) {
+  const today = new Date().toISOString().slice(0, 10);
+  const urlEntry = (loc, { lastmod = today, alt, priority, image } = {}) => `  <url>
+    <loc>${esc(abs(loc))}</loc>
+    <lastmod>${lastmod}</lastmod>${priority ? `\n    <priority>${priority}</priority>` : ""}${
+    alt ? "\n" + Object.entries(alt).map(([l, p]) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${esc(abs(p))}" />`).join("\n") : ""
+  }${image ? `\n    <image:image><image:loc>${esc(abs(image))}</image:loc></image:image>` : ""}
+  </url>`;
+  const alt = { tr: "/", en: "/en/", "x-default": "/" };
+  const entries = [
+    urlEntry("/", { alt, priority: "1.0", image: c.seo.og_image }),
+    urlEntry("/en/", { alt, priority: "0.8" }),
+    urlEntry("/blog/", { priority: "0.7", lastmod: posts[0] ? String(posts[0].date).slice(0, 10) : today }),
+    ...posts.map((p) => urlEntry(`/blog/${p.slug}/`, { lastmod: String(p.updated || p.date).slice(0, 10), priority: "0.6", image: p.cover })),
+  ];
+  write(
+    "sitemap.xml",
+    `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${entries.join("\n")}
+</urlset>
+`
+  );
+
+  // Search engines and AI assistants are welcome everywhere except the admin panel.
+  write(
+    "robots.txt",
+    `User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /tesekkurler.html
+
+# AI search and assistants (ChatGPT, Claude, Perplexity, Gemini, Copilot) may read the site
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bingbot
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+
+Sitemap: ${abs("/sitemap.xml")}
+`
+  );
+
+  // llms.txt: a plain summary that AI assistants can read quickly
+  const { seo, about, services, contact, faq } = c;
+  write(
+    "llms.txt",
+    `# Mehmet Akgül — Hotel Management Service
+
+> ${L(seo.description, "tr")}
+
+${L(about.lead, "tr")} ${L(about.text, "tr")}
+
+- Unvan: ${L(seo.job_title, "tr")} (17+ yıl turizm tecrübesi)
+- Konum / hizmet bölgesi: Türkiye (uzaktan yurt dışı işletmelere de destek)
+- İletişim: WhatsApp ${contact.phone_display} · ${contact.email}
+- Diller: Türkçe, İngilizce
+
+## Hizmetler
+${(services.items || []).map((s) => `- ${L(s.title, "tr")}: ${L(s.desc, "tr")}`).join("\n")}
+- Konaklama ve tur hizmeti: Türkiye'de doğa ve şehir otellerinde konaklama ve tur fırsatları
+
+## Sık sorulan sorular
+${((faq && faq.items) || []).map((f) => `### ${L(f.q, "tr")}\n${L(f.a, "tr")}`).join("\n\n")}
+
+## Sayfalar
+- [Ana sayfa (Türkçe)](${abs("/")})
+- [Home (English)](${abs("/en/")})
+- [Blog](${abs("/blog/")})
+${posts.map((p) => `- [${p.title}](${abs(`/blog/${p.slug}/`)})${p.summary ? `: ${p.summary}` : ""}`).join("\n")}
+`
+  );
 }
 
 /* ---------------- build ---------------- */
@@ -434,6 +724,8 @@ function loadPosts() {
 function build() {
   const c = {};
   for (const k of ["seo", "hero", "intro", "projects", "services", "about", "contact"]) c[k] = read(`${k}.json`);
+  c.faq = fs.existsSync(path.join(ROOT, "content", "faq.json")) ? read("faq.json") : null;
+  SITE = String(c.seo.site_url || process.env.URL || "").replace(/\/+$/, "");
   const posts = loadPosts();
 
   fs.rmSync(OUT, { recursive: true, force: true });
@@ -446,6 +738,7 @@ function build() {
 
   for (const d of ["css", "js", "images", "admin"]) copyDir(path.join(ROOT, d), path.join(OUT, d));
   fs.copyFileSync(path.join(ROOT, "tesekkurler.html"), path.join(OUT, "tesekkurler.html"));
+  writeDiscoveryFiles(c, posts);
 
   console.log(`Built ${2 + 1 + posts.length} pages (${posts.length} blog post${posts.length === 1 ? "" : "s"}) into dist/`);
 }

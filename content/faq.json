@@ -1,0 +1,27 @@
+{
+  "eyebrow": { "tr": "Sık sorulanlar", "en": "FAQ" },
+  "title1": { "tr": "Merak", "en": "Frequently asked" },
+  "title2": { "tr": "edilenler", "en": "questions" },
+  "items": [
+    {
+      "q": { "tr": "Otel yönetimi danışmanlığı veriyor musunuz?", "en": "Do you offer hotel management consulting?" },
+      "a": { "tr": "Evet. Turizm sektöründe 17 yılı aşkın tecrübem var ve halen otel müdürü olarak çalışıyorum. Hibrit iş modeliyle otellere uzaktan yönetim, satış stratejisi, veri analizi ve sosyal medya yönetimi desteği veriyorum.", "en": "Yes. I have more than 17 years of experience in tourism and currently work as a hotel manager. Through a hybrid model I support hotels remotely with management, sales strategy, data analysis and social media management." }
+    },
+    {
+      "q": { "tr": "Türkiye'de uygun otel ve tatil fırsatları için yardımcı olur musunuz?", "en": "Can you help with affordable hotels and holiday deals in Türkiye?" },
+      "a": { "tr": "Evet. Doğa ve şehir otellerinde konaklama ve tur hizmeti sunuyorum. Tarih, kişi sayısı ve bütçenizi WhatsApp'tan yazın, size uygun seçenekleri paylaşayım.", "en": "Yes. I offer stays and tours in nature and city hotels. Send your dates, number of guests and budget on WhatsApp and I will share suitable options." }
+    },
+    {
+      "q": { "tr": "Otel web sitesi ve SEO hizmeti neleri kapsıyor?", "en": "What does your hotel website and SEO service include?" },
+      "a": { "tr": "Otele özel, mobil uyumlu web sitesi; Google'da üst sıralar için SEO çalışması; Google ve Meta reklam yönetimi; alan adı ve hosting kurulumu; oda ve ürün fotoğraf çekimleri ile restoran menü tasarımı.", "en": "A mobile-friendly website built for your hotel, SEO work to rank higher on Google, Google and Meta ad management, domain and hosting setup, room and product photography, and restaurant menu design." }
+    },
+    {
+      "q": { "tr": "Uzaktan ve yabancı işletmelerle çalışıyor musunuz?", "en": "Do you work remotely and with businesses abroad?" },
+      "a": { "tr": "Evet. Hibrit iş modeliyle Türkiye'nin her yerindeki otellere ve yabancı işletmelere uzaktan aktif destek veriyorum.", "en": "Yes. With a hybrid model I actively support hotels across Türkiye and businesses abroad remotely." }
+    },
+    {
+      "q": { "tr": "Size nasıl ulaşabilirim?", "en": "How can I reach you?" },
+      "a": { "tr": "En hızlı yol WhatsApp: +90 553 349 18 10. Sayfanın altındaki iletişim formundan da mesaj bırakabilirsiniz.", "en": "The fastest way is WhatsApp: +90 553 349 18 10. You can also leave a message with the contact form at the bottom of the page." }
+    }
+  ]
+}
