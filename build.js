@@ -738,6 +738,10 @@ function build() {
 
   for (const d of ["css", "js", "images", "admin"]) copyDir(path.join(ROOT, d), path.join(OUT, d));
   fs.copyFileSync(path.join(ROOT, "tesekkurler.html"), path.join(OUT, "tesekkurler.html"));
+  // search engine verification files (Google: googleXXXX.html, Bing: BingSiteAuth.xml, Yandex: yandex_XXXX.html)
+  for (const f of fs.readdirSync(ROOT)) {
+    if (/^(google[0-9a-f]+\.html|BingSiteAuth\.xml|yandex_[0-9a-f]+\.html)$/i.test(f)) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
+  }
   writeDiscoveryFiles(c, posts);
 
   console.log(`Built ${2 + 1 + posts.length} pages (${posts.length} blog post${posts.length === 1 ? "" : "s"}) into dist/`);
